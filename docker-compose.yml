@@ -89,12 +89,15 @@ services:
     volumes:
       # Bind the runtime data directory (traffic index, task files, transcripts, etc.) to data/ in the project root,
       # so it is easy to inspect/back up on the host and survives container rebuilds.
-      - ./data:/app/data
+      #- ./data:/app/data
       # JWT signing key and secret key (jwt.key, secret.key), kept out of data/, which the file manager browses.
       # Persisting it keeps users signed in across container rebuilds.
-      - ./keys:/app/keys
+      #- ./keys:/app/keys
       # Mount skills/ from the project root into the container (overriding the image's built-in /app/skills);
       # skill changes require no image rebuild — the container reads the host copy.
+      #- ./skills:/app/skills
+      - ../files/data:/app/data
+      - ../files/keys:/app/keys
       - ./skills:/app/skills
     restart: unless-stopped
 
@@ -106,16 +109,19 @@ services:
     networks:
       - runner-net
     volumes:
+      #- /var/run/docker.sock:/var/run/docker.sock
+      #- ./data/tasks:/app/data/tasks
+      #- ./data/egress-audit:/app/data/egress-audit
       - /var/run/docker.sock:/var/run/docker.sock
-      - ./data/tasks:/app/data/tasks
-      - ./data/egress-audit:/app/data/egress-audit
+      - ../files/data/tasks:/app/data/tasks
+      - ../files/data/egress-audit:/app/data/egress-audit
     environment:
       ARTEX_RUNNER_TOKEN: ${ARTEX_RUNNER_TOKEN:?Please set ARTEX_RUNNER_TOKEN in .env}
       ARTEX_WORKER_IMAGE: ${ARTEX_WORKER_IMAGE:-artex-worker:local}
       ARTEX_EGRESS_PROXY_IMAGE: ${ARTEX_EGRESS_PROXY_IMAGE:-artex-egress-proxy:local}
       ARTEX_WORKSPACE_ROOT: /app/data/tasks
-      ARTEX_HOST_WORKSPACE_ROOT: ${ARTEX_HOST_WORKSPACE_ROOT:-./data/tasks}
-      ARTEX_AUDIT_ROOT: /app/data/egress-audit
+      ARTEX_HOST_WORKSPACE_ROOT: ${ARTEX_HOST_WORKSPACE_ROOT:?Required}
+      ARTEX_HOST_AUDIT_ROOT: ${ARTEX_HOST_AUDIT_ROOT:?Required}
       ARTEX_HOST_AUDIT_ROOT: ${ARTEX_HOST_AUDIT_ROOT:-./data/egress-audit}
       ARTEX_TASK_NET_PREFIX: ${ARTEX_TASK_NET_PREFIX:-artex-task-}
       ARTEX_EGRESS_NET: ${ARTEX_EGRESS_NET:-egress-net}
