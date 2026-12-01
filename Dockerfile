@@ -208,7 +208,7 @@ RUN set -eux; \
       --max-time 300 \
       -H "Cache-Control: no-cache" \
       "$base/$asset" \
-      -o "/tmp/t/$asset"; \
+      -o "/tmp/$asset"; \
     [ -n "$want" ] || { echo "no pinned digest for $asset" >&2; exit 1; }; \
     got="$(sha256sum "/tmp/$asset" | cut -d' ' -f1)"; \
     if [ "$want" != "$got" ]; then echo "checksum mismatch for $asset: want $want got $got" >&2; exit 1; fi; \
